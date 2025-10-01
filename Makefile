@@ -27,6 +27,27 @@ DOC_SOURCES := $(shell find . \( -name '*.md' -o -name '*.yaml' -o -name '*.yml'
 .PHONY: all
 all: lint test build
 
+# UI build targets
+.PHONY: build-ui
+build-ui:
+	@echo "Building UI..."
+	cd web/frontend && bun install
+	cd web/frontend && bun run build
+	@echo "UI build completed"
+
+.PHONY: embed-ui
+embed-ui: build-ui
+	@echo "Embedding UI assets..."
+	go generate ./pkg/webui
+
+.PHONY: dev-ui
+dev-ui:
+	cd web/frontend && bun run dev
+
+.PHONY: watch-ui
+watch-ui:
+	cd web/frontend && bun run build -- --watch
+
 # Dependency checking
 .PHONY: check-deps
 check-deps:
@@ -39,7 +60,7 @@ check-deps:
 
 # Build targets
 .PHONY: build
-build: check-deps $(GO_SOURCES) go.mod go.sum
+build: check-deps embed-ui $(GO_SOURCES) go.mod go.sum
 	@echo "Building headscale..."
 	go build $(PIE_FLAGS) -ldflags "-X main.version=$(VERSION)" -o headscale ./cmd/headscale
 

@@ -33,6 +33,7 @@ import (
 	"github.com/juanfont/headscale/hscontrol/types"
 	"github.com/juanfont/headscale/hscontrol/types/change"
 	"github.com/juanfont/headscale/hscontrol/util"
+	"github.com/juanfont/headscale/pkg/webui"
 	zerolog "github.com/philip-bui/grpc-zerolog"
 	"github.com/pkg/profile"
 	zl "github.com/rs/zerolog"
@@ -479,6 +480,23 @@ func (h *Headscale) createRouter(grpcMux *grpcRuntime.ServeMux) *mux.Router {
 		router.HandleFunc("/derp/latency-check", derpServer.DERPProbeHandler)
 		router.HandleFunc("/bootstrap-dns", derpServer.DERPBootstrapDNSHandler(h.state.DERPMap()))
 	}
+
+		// WebUI integration (no authentication required)
+		log.Info().
+			Bool("webui_enabled", h.cfg.WebUI.Enabled).
+			Msg("WebUI configuration status")
+		
+		if h.cfg.WebUI.Enabled {
+			log.Info().
+				Msg("WebUI enabled - registering routes")
+			webUI := webui.NewWebUI()
+			webUI.RegisterRoutes(router)
+			log.Info().
+				Msg("WebUI routes registered successfully")
+		} else {
+			log.Warn().
+				Msg("WebUI disabled - no UI routes will be available")
+		}
 
 	apiRouter := router.PathPrefix("/api").Subrouter()
 	apiRouter.Use(h.httpAuthenticationMiddleware)

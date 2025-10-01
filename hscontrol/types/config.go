@@ -97,6 +97,9 @@ type Config struct {
 
 	Policy PolicyConfig
 
+	// WebUI configuration
+	WebUI WebUIConfig
+
 	Tuning Tuning
 }
 
@@ -237,6 +240,11 @@ type Tuning struct {
 	BatcherWorkers                 int
 }
 
+// WebUIConfig contains the WebUI configuration
+type WebUIConfig struct {
+	Enabled bool `mapstructure:"enabled"`
+}
+
 func validatePKCEMethod(method string) error {
 	if method != PKCEMethodPlain && method != PKCEMethodS256 {
 		return errInvalidPKCEMethod
@@ -309,6 +317,9 @@ func LoadConfig(path string, isFile bool) error {
 	viper.SetDefault("grpc_allow_insecure", false)
 
 	viper.SetDefault("cli.timeout", "5s")
+	
+	// WebUI defaults
+	viper.SetDefault("webui.enabled", false)
 	viper.SetDefault("cli.insecure", false)
 
 	viper.SetDefault("database.postgres.ssl", false)
@@ -985,6 +996,10 @@ func LoadServerConfig() (*Config, error) {
 			APIKey:   viper.GetString("cli.api_key"),
 			Timeout:  viper.GetDuration("cli.timeout"),
 			Insecure: viper.GetBool("cli.insecure"),
+		},
+
+		WebUI: WebUIConfig{
+			Enabled: viper.GetBool("webui.enabled"),
 		},
 
 		Log: logConfig,

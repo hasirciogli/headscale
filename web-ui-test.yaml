@@ -1,0 +1,49 @@
+server_url: http://127.0.0.1:8080
+
+# WebUI configuration
+webui:
+  enabled: true
+
+listen_addr: 127.0.0.1:8080
+metrics_listen_addr: 127.0.0.1:9090
+grpc_listen_addr: 127.0.0.1:50443
+grpc_allow_insecure: true
+
+noise:
+  private_key_path: /tmp/headscale/noise_private.key
+
+# Correct prefixes format
+prefixes:
+  v4: 100.64.0.0/10
+  v6: fd7a:115c:a1e0::/48
+  allocation: sequential
+
+derp:
+  server:
+    enabled: false
+  urls:
+    - https://controlplane.tailscale.com/derpmap/default
+  auto_update_enabled: true
+  update_frequency: 3h
+
+disable_check_updates: true
+ephemeral_node_inactivity_timeout: 30m
+
+# Correct database format
+database:
+  type: sqlite
+  sqlite:
+    path: /tmp/headscale/db.sqlite
+    write_ahead_log: true
+
+# Correct DNS format
+dns:
+  magic_dns: true
+  base_domain: example.com
+  override_local_dns: true
+  nameservers:
+    global:
+      - 1.1.1.1
+      - 1.0.0.1
+
+unix_socket: /tmp/headscale.sock
